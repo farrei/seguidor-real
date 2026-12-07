@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Seguidor Real — descubra quem são seus seguidores de verdade: reais, engajados, fantasmas e fora do nicho.">
+  <title>Seguidor Real — quem te segue de verdade?</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Para pequenos criadores no Instagram</p>
+    <h1>Seguidor Real</h1>
+    <p class="subtitle">Você tem milhares de seguidores. Mas quantos são de verdade?</p>
+    <p class="hero-text">
+      O Seguidor Real separa seus seguidores em <strong>engajados</strong>, <strong>reais</strong>,
+      <strong>fantasmas</strong> e <strong>fora do nicho</strong> — com regras abertas, nota de 0 a 100
+      e o motivo de cada classificação. Assim você para de olhar só o número total
+      e começa a olhar para quem realmente te acompanha.
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="#auditoria">Ver a auditoria de exemplo</a>
+      <a class="button" href="#importar">Usar meus próprios dados</a>
+    </div>
+    <p class="notice">
+      <strong>Importante:</strong> este app <strong>não se conecta ao Instagram</strong> e não puxa
+      sua lista de seguidores automaticamente. A API do Instagram não permite isso.
+      Você usa a demonstração ou envia seus dados em CSV — e tudo fica só no seu navegador.
+      <a href="#limitacoes">Ver as limitações</a>
+    </p>
+  </header>
+
+  <main>
+    <section class="reference" aria-labelledby="perfil-referencia">
+      <h2 id="perfil-referencia">Perfil de referência</h2>
+      <p>
+        A demonstração foi inspirada no perfil real <strong>@faelferrei</strong> (São Paulo),
+        em 05/12/2026: <strong>4.372 seguidores</strong>, maioria no Brasil
+        (<strong>65,4%</strong>), com uma parcela relevante na Rússia (<strong>23,5%</strong>)
+        e na Itália (<strong>4,2%</strong>), e <strong>86,8%</strong> falando português.
+        É exatamente esse tipo de distorção — muito seguidor fora do público — que o app ajuda a enxergar.
+      </p>
+      <p class="small">Os 28 nomes da demonstração são fictícios. A amostra mostra o padrão, não as porcentagens exatas do perfil.</p>
+    </section>
+
+    <section id="auditoria" class="dashboard" aria-labelledby="painel">
+      <h2 id="painel">Painel da auditoria</h2>
+      <p class="small">Os números abaixo são calculados a partir dos dados carregados no momento — demonstração, CSV ou lista colada.</p>
+
+      <div class="stats">
+        <div class="stat highlight">
+          <span class="stat-value" id="stat-real-rate">–</span>
+          <span class="stat-label">taxa real</span>
+          <span class="stat-note">reais + engajados, do total</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-total">–</span>
+          <span class="stat-label">seguidores analisados</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-engajado">–</span>
+          <span class="stat-label">🔥 Engajados</span>
+          <span class="stat-note" id="stat-engajado-pct">–</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-real">–</span>
+          <span class="stat-label">✅ Reais</span>
+          <span class="stat-note" id="stat-real-pct">–</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-fantasma">–</span>
+          <span class="stat-label">👻 Fantasmas</span>
+          <span class="stat-note" id="stat-fantasma-pct">–</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="stat-fora">–</span>
+          <span class="stat-label">🌍 Fora do nicho</span>
+          <span class="stat-note" id="stat-fora-pct">–</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="search-label" for="search">Buscar
+          <input id="search" type="search" placeholder="username ou nome…" autocomplete="off">
+        </label>
+        <label class="sort-label" for="sort">Ordenar por
+          <select id="sort">
+            <option value="score">Maior nota</option>
+            <option value="recent">Post mais recente</option>
+            <option value="name">Nome (A–Z)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtrar por categoria">
+        <button type="button" data-filter="todos" class="active">Todos</button>
+        <button type="button" data-filter="engajado">🔥 Engajados</button>
+        <button type="button" data-filter="real">✅ Reais</button>
+        <button type="button" data-filter="fantasma">👻 Fantasmas</button>
+        <button type="button" data-filter="fora-do-nicho">🌍 Fora do nicho</button>
+      </div>
+
+      <p class="small" id="result-count" aria-live="polite"></p>
+      <div id="followers-list" class="followers-list"></div>
+    </section>
+
+    <section id="importar" class="import" aria-labelledby="meus-dados">
+      <h2 id="meus-dados">Usar meus próprios dados</h2>
+      <p>Escolha uma das duas formas. Nenhum dado sai do seu navegador.</p>
+      <p id="import-message" class="message" hidden></p>
+
+      <div class="import-grid">
+        <div class="import-card">
+          <h3>1. Enviar um CSV</h3>
+          <p>Colunas obrigatórias, nesta ordem ou em qualquer ordem, com cabeçalho:</p>
+          <code>username,name,country,language,posts,followers,following,lastPostDays,likesAvg,commentsAvg,hasPic,isVerified</code>
+          <p class="small">
+            <code>hasPic</code> e <code>isVerified</code> aceitam <code>true</code> ou <code>false</code>.
+            <code>lastPostDays</code> é o número de dias desde o último post (use 999 quando não houver post).
+            Baixe o <a href="sample-followers.csv" download>CSV de exemplo</a> para ver o formato.
+          </p>
+          <label class="button" for="csv-file">Escolher arquivo CSV</label>
+          <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+          <button type="button" id="load-sample" class="button secondary">Carregar CSV de exemplo</button>
+        </div>
+
+        <div class="import-card">
+          <h3>2. Colar usernames</h3>
+          <p>Um username por linha, com ou sem @. Funciona para uma lista rápida, mas a classificação fica provisória: sem posts nem engajamento, o app não consegue afirmar se a conta é fantasma ou engajada.</p>
+          <label for="paste-area">Usernames, um por linha</label>
+          <textarea id="paste-area" rows="6" placeholder="@ana.treina&#10;@carlos.silva89&#10;@mariana.fit"></textarea>
+          <button type="button" id="paste-button" class="button primary">Analisar lista colada</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="export-button" class="button">Exportar auditoria em CSV</button>
+        <button type="button" id="reset-button" class="button secondary">Voltar à demonstração</button>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="como-funciona">
+      <h2 id="como-funciona">Como funciona — regras abertas</h2>
+      <p>A classificação é uma heurística, aplicada sempre nesta ordem:</p>
+      <ol class="rules">
+        <li>
+          <strong>👻 Fantasma</strong> — 0 posts, <em>ou</em> último post há mais de 180 dias
+          com média de menos de 5 curtidas e nenhum comentário.
+        </li>
+        <li>
+          <strong>🌍 Fora do nicho</strong> — país diferente do Brasil <em>e</em> idioma diferente de português.
+        </li>
+        <li>
+          <strong>🔥 Engajado</strong> — postou há no máximo 30 dias, com média de 3 ou mais comentários
+          e 20 ou mais curtidas por post.
+        </li>
+        <li>
+          <strong>✅ Real</strong> — todo o resto: conta ativa, com foto e posts, mas sem os sinais acima.
+        </li>
+      </ol>
+      <p>
+        A <strong>nota de 0 a 100</strong> começa em 100 e perde pontos por inatividade, falta de foto
+        e baixo engajamento; ganha um pequeno bônus por comentários frequentes. A
+        <strong>taxa real</strong> é (reais + engajados) ÷ total de seguidores analisados.
+      </p>
+
+      <h3>Como conseguir sua lista de seguidores</h3>
+      <p>
+        No Instagram, vá em <strong>Configurações → Central de Contas → Suas informações e permissões →
+        Baixar suas informações</strong> e solicite o download dos seus dados. O arquivo traz sua lista
+        de seguidores; a partir dela você monta o CSV no formato acima. O app não faz esse download por você.
+      </p>
+    </section>
+
+    <section id="limitacoes" class="limits" aria-labelledby="limitacoes-titulo">
+      <h2 id="limitacoes-titulo">Limitações — leia antes de confiar no resultado</h2>
+      <ul>
+        <li><strong>Sem sincronização ao vivo:</strong> o app não se conecta ao Instagram e não puxa seguidores automaticamente. A API do Instagram não permite listar os seguidores de outra conta nem exportar seguidores em massa.</li>
+        <li><strong>Classificação heurística:</strong> as regras são um palpite transparente, não uma verdade oficial. Uma conta real pode parecer fantasma se ficou meses sem postar, e uma conta fora do nicho pode ser uma pessoa real que só fala outro idioma.</li>
+        <li><strong>Dados de demonstração:</strong> os 28 seguidores iniciais são fictícios e servem só para mostrar como o app funciona.</li>
+        <li><strong>Privacidade:</strong> os dados enviados ficam no seu navegador (localStorage). Nada é enviado para nenhum servidor — porque não há servidor.</li>
+        <li><strong>Não use para expor pessoas:</strong> a auditoria é para você entender sua própria audiência, não para publicar listas de “fantasmas” ou acusar ninguém.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Seguidor Real — feito para pequenos criadores entenderem quem realmente os acompanha. Licença MIT.</p>
+  </footer>
+</body>
+</html>
